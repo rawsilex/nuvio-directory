@@ -1,4 +1,9 @@
-const REPO_HOSTS = new Set(['github.com', 'gitlab.com', 'codeberg.org']);
+export const REPO_HOSTS = ['github.com', 'gitlab.com', 'codeberg.org', 'codefloe.com'] as const;
+export type RepoHost = (typeof REPO_HOSTS)[number];
+
+export function isRepoHost(host: string): host is RepoHost {
+  return (REPO_HOSTS as readonly string[]).includes(host);
+}
 
 function isPrivateOrReservedHost(host: string): boolean {
   if (!host || host === 'localhost' || /\.(localhost|local|internal)$/.test(host)) return true;
@@ -17,8 +22,8 @@ export function validatePublicHttpsUrl(raw: string, opts: { repoOnly?: boolean }
   if (parsed.username || parsed.password) throw new Error('Credentials in URL are not allowed.');
   const host = parsed.hostname.toLowerCase().replace(/^\[|\]$|\.$/g, '');
   if (isPrivateOrReservedHost(host)) throw new Error(`Blocked host: ${host || 'empty'}`);
-  if (opts.repoOnly && !REPO_HOSTS.has(host)) {
-    throw new Error('Repository must be hosted on GitHub, GitLab, or Codeberg.');
+  if (opts.repoOnly && !isRepoHost(host)) {
+    throw new Error('Repository must be hosted on GitHub, GitLab, Codeberg, or CodeFloe.');
   }
   return parsed;
 }

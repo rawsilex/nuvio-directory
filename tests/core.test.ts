@@ -290,6 +290,11 @@ describe('Repo health checks (>90d stale Atom feeds & obfuscation detection)', (
     const feeds = buildAtomFeedCandidates({ host: 'github.com', owner: 'alice', repo: 'nuvio-pack' });
     expect(feeds[0]?.url).toBe('https://github.com/alice/nuvio-pack/commits.atom?path=providers');
 
+    expect(buildAtomFeedCandidates({ host: 'codeberg.org', owner: 'dev', repo: 'pack' })[0]?.url)
+      .toBe('https://codeberg.org/dev/pack/atom/branch/main/providers');
+    const floe = parseRepoSource('https://codefloe.com/dev/pack', 'https://cdn.example.com/manifest.json')!;
+    expect(buildAtomFeedCandidates(floe)[0]?.url).toBe('https://codefloe.com/dev/pack/atom/branch/main/providers');
+
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
       <feed><updated>2026-12-28T00:00:00Z</updated>
         <entry><title>docs: readme</title><updated>2026-12-20T00:00:00Z</updated></entry>

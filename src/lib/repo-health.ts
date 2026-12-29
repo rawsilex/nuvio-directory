@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises';
 import { isPrivateIp, validateManifestUrl } from './probe.ts';
+import { isRepoHost, type RepoHost } from './url.ts';
 
 export const STALE_DAYS = 90;
 export const STALE_MS = STALE_DAYS * 86_400_000;
@@ -7,10 +8,9 @@ export const REPO_HEALTH_TIMEOUT_MS = 4000;
 const MAX_FEED_BYTES = 256 * 1024;
 const MAX_JS_SAMPLE_BYTES = 64 * 1024;
 const MAX_JS_SAMPLES = 4;
-const ALLOWED_GIT_HOSTS = new Set(['github.com', 'codeberg.org', 'gitlab.com']);
 
 export interface ParsedRepoSource {
-  host: 'github.com' | 'codeberg.org' | 'gitlab.com';
+  host: RepoHost;
   owner: string;
   repo: string;
 }
@@ -41,13 +41,13 @@ function parseGitRepoUrl(raw?: string): ParsedRepoSource | null {
   }
   if (u.protocol !== 'https:' || u.username || u.password) return null;
   const host = u.hostname.toLowerCase();
-  if (!ALLOWED_GIT_HOSTS.has(host)) return null;
+  if (!isRepoHost(host)) return null;
   const parts = u.pathname.split('/').filter(Boolean);
   if (parts.length < 2) return null;
   const owner = parts[0]!;
   const repo = cleanRepoName(parts[1]!);
   if (!/^[a-zA-Z0-9._-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) return null;
-  return { host: host as ParsedRepoSource['host'], owner, repo };
+  return { host, owner, repo };
 }
 
 function parseRawManifestRepo(raw?: string): ParsedRepoSource | null {
@@ -67,7 +67,7 @@ function parseRawManifestRepo(raw?: string): ParsedRepoSource | null {
       return { host: 'github.com', owner, repo: cleanRepoName(repo) };
     }
   }
-  if ((host === 'codeberg.org' || host === 'gitlab.com') && parts.length >= 3) {
+  if (isRepoHost(host) && host !== 'github.com' && parts.length >= 3) {
     const [owner, repo] = parts;
     if (owner && repo && /^[a-zA-Z0-9._-]+$/.test(owner) && /^[a-zA-Z0-9._-]+$/.test(repo)) {
       return { host, owner, repo: cleanRepoName(repo) };
@@ -86,12 +86,12 @@ export function buildAtomFeedCandidates(src: ParsedRepoSource): Array<{ url: str
       { url: `https://github.com/${slug}/commits.atom`, filterJs: true },
     ];
   }
-  if (src.host === 'codeberg.org') {
+  if (src.host === 'codeberg.org' || src.host === 'codefloe.com') {
     return [
-      { url: `https://codeberg.org/${slug}/commits/branch/main/providers.atom`, filterJs: false },
-      { url: `https://codeberg.org/${slug}/commits/branch/master/providers.atom`, filterJs: false },
-      { url: `https://codeberg.org/${slug}/commits/branch/main.atom`, filterJs: true },
-      { url: `https://codeberg.org/${slug}/commits/branch/master.atom`, filterJs: true },
+      { url: `https://${src.host}/${slug}/atom/branch/main/providers`, filterJs: false },
+      { url: `https://${src.host}/${slug}/atom/branch/master/providers`, filterJs: false },
+      { url: `https://${src.host}/${slug}/atom/branch/main`, filterJs: true },
+      { url: `https://${src.host}/${slug}/atom/branch/master`, filterJs: true },
     ];
   }
   return [
@@ -183,7 +183,7 @@ async function fetchBoundedText(rawUrl: string, maxBytes: number, accept: string
   let url: URL;
   try {
     url = validateManifestUrl(rawUrl);
-    if (gitOnly && !ALLOWED_GIT_HOSTS.has(url.hostname.toLowerCase())) return null;
+    if (gitOnly && !isRepoHost(url.hostname.toLowerCase())) return null;
     const records = await lookup(url.hostname, { all: true });
     if (!records.length || records.some((r) => isPrivateIp(r.address))) return null;
   } catch {
