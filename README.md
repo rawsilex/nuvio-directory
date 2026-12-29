@@ -12,6 +12,10 @@ Live site: https://nuvio-plugin-library.vercel.app
 - Private admin console mounted behind `ADMIN_PATH` with drag-and-drop entry reordering, duplicate review badges, submissions, banners, country analytics, backups, manifest sync, and session revocation.
 - Strict CSP (`script-src 'self'`, `style-src 'self'`), CSRF origin checks, SSRF-guarded manifest probing, and automatic fallback to `data/catalog.json` when no database is configured.
 
+## Developer accounts
+
+In the admin console open **Developers**, create a username and assign the entry slugs they own. Send them the one-time password; they sign in at `/developer/`. Description, notes, languages and setup note go live at once. Link changes appear in **Submissions** for approval.
+
 ## Quick Start
 
 ```bash

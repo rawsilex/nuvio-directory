@@ -1,0 +1,49 @@
+---
+import PageHeader from './PageHeader.astro';
+import type { Developer } from '../../lib/developers';
+
+interface Props { items: Developer[]; slugs: string[]; dbReady: boolean; }
+const { items, slugs, dbReady } = Astro.props;
+---
+
+<div class="space-y-5">
+  <PageHeader title="Developers" count={items.length} subtitle="Create accounts so developers can edit their own listings at /developer/." />
+
+  <form id="developer-form" class="adm-surface space-y-3 p-4 sm:p-5">
+    <label class="block text-[12.5px] font-medium">Username
+      <input name="username" required minlength="3" maxlength="32" autocapitalize="none" autocomplete="off" class="adm-input" />
+    </label>
+    <label class="block text-[12.5px] font-medium">Entry slugs they own (comma separated)
+      <input name="slugs" list="entry-slugs" autocomplete="off" class="adm-input font-mono" />
+    </label>
+    <datalist id="entry-slugs">{slugs.map((s) => <option value={s} />)}</datalist>
+    <button type="submit" disabled={!dbReady} class="adm-btn adm-btn-primary">Create account</button>
+  </form>
+
+  <div id="developer-secret" class="adm-surface space-y-2 p-4" hidden>
+    <p class="text-[13px] font-medium">Send these to the developer now. The password is shown only once.</p>
+    <code class="block select-all break-all font-mono text-[13px]"></code>
+    <button type="button" data-dev-done class="adm-btn adm-btn-sm">Done</button>
+  </div>
+
+  {items.length === 0 ? (
+    <div class="adm-surface py-10 text-center text-[13px]">{dbReady ? 'No developer accounts yet.' : 'Connect DATABASE_URL to manage accounts.'}</div>
+  ) : (
+    <ul class="adm-surface m-0 list-none p-0">
+      {items.map((d) => (
+        <li class="space-y-2.5 border-b border-[var(--adm-hairline)] p-4 last:border-b-0" data-dev-id={d.id} data-dev-name={d.username}>
+          <p class="text-[14px] font-medium">{d.username}{d.disabled && ' (disabled)'}</p>
+          <div class="flex gap-2">
+            <input aria-label={`Entries owned by ${d.username}`} list="entry-slugs" value={d.slugs.join(', ')} class="adm-input font-mono" />
+            <button type="button" data-dev-op="slugs" class="adm-btn adm-btn-sm">Save</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-dev-op="reset" class="adm-btn adm-btn-sm">Reset password</button>
+            <button type="button" data-dev-op={d.disabled ? 'enable' : 'disable'} class="adm-btn adm-btn-sm">{d.disabled ? 'Enable' : 'Disable'}</button>
+            <button type="button" data-dev-op="delete" class="adm-btn adm-btn-sm adm-btn-danger">Delete</button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

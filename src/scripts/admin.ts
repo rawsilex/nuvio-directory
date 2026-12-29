@@ -1,3 +1,4 @@
+import { initDevelopersUi } from './admin-developers';
 import { initEntriesUi } from './admin-entries';
 import { initOpsUi } from './admin-ops';
 import { initSubmissionsUi } from './admin-submissions';
@@ -227,3 +228,5 @@ if (loginForm) {
 initEntriesUi(apiPost, toast, setBusy, closeDialog);
 initOpsUi(portal, apiPost, setBusy, toast, closeDialog);
 initSubmissionsUi(apiPost, toast, setBusy, closeDialog);
+
+initDevelopersUi(apiPost, toast);

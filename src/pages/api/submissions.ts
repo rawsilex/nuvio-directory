@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { checkCsrfOrigin, getClientIp, hashRateKey, jsonResponse } from '../../lib/admin-auth';
 import { getSiteSettings } from '../../lib/announcements';
 import { checkRateLimit, hasDatabase, recordRateHit } from '../../lib/db';
+import { isDeveloperContact } from '../../lib/developers';
 import { notifyNewSubmission } from '../../lib/discord';
 import {
   createSubmission,
@@ -53,6 +54,10 @@ export const POST: APIRoute = async ({ request }) => {
   const parsed = SubmissionInputSchema.safeParse(raw);
   if (!parsed.success) {
     return jsonResponse({ ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid submission.' }, 400);
+  }
+
+  if (isDeveloperContact(parsed.data.contactHandle)) {
+    return jsonResponse({ ok: false, error: 'Contact handles cannot start with "dev:".' }, 400);
   }
 
   const settings = await getSiteSettings();

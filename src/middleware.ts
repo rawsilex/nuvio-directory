@@ -5,7 +5,7 @@ const STRICT_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; fon
 const DEV_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 const CSP = import.meta.env.DEV ? DEV_CSP : STRICT_CSP;
 const PUBLIC_ROOTS = new Set([
-  '', 'plugins', 'addons', 'languages', 'guide', 'submit', 'api',
+  '', 'plugins', 'addons', 'languages', 'guide', 'submit', 'developer', 'api',
   'sitemap.xml', 'robots.txt', '_astro', 'nuvio-logo.png', 'nuvio-wordmark.webp',
   'discord-logo.svg', 'theme-init.js', 'favicon.ico', '404',
   ...(import.meta.env.DEV ? ['src', 'node_modules', '@vite', '@fs', '@id'] : []),

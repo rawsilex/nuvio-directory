@@ -12,7 +12,7 @@ import Icons from '../components/Icons.astro';
 interface Props {
   title: string;
   portal: string;
-  active?: 'overview' | 'entries' | 'submissions' | 'announcements' | 'analytics' | 'system';
+  active?: 'overview' | 'entries' | 'submissions' | 'announcements' | 'analytics' | 'system' | 'developers';
   pendingCount?: number;
   authenticated?: boolean;
 }
@@ -24,6 +24,7 @@ const mainNav = [
   { id: 'submissions', label: 'Submissions', href: `/${portal}/submissions/`, icon: 'inbox', badge: pendingCount },
 ] as const;
 const opsNav = [
+  { id: 'developers', label: 'Developers', href: `/${portal}/developers/`, icon: 'lock' },
   { id: 'announcements', label: 'Announcements', href: `/${portal}/announcements/`, icon: 'megaphone' },
   { id: 'analytics', label: 'Analytics', href: `/${portal}/analytics/`, icon: 'chart' },
   { id: 'system', label: 'System', href: `/${portal}/system/`, icon: 'settings' },

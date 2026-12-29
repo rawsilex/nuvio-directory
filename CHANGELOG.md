@@ -4,6 +4,16 @@ All notable changes to the Nuvio Community Directory are documented in this file
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Developer accounts, managed from a new **Developers** admin section.
+- Developer portal at `/developer/`. Text edits publish immediately; link changes go through the review queue.
+
+### Security
+- Passwords are hashed with scrypt, sessions are stored hashed, and login, password change and link submissions are rate limited.
+- The public submit API rejects contact handles starting with `dev:`, which identifies developer submissions.
+
 ## [1.5.0] - 2026-12-29
 
 ### Changed

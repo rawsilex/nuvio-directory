@@ -13,6 +13,7 @@ declare module 'node:crypto' {
   export function createHmac(algorithm: string, key: string | Uint8Array): Hash;
   export function randomBytes(size: number): Uint8Array & { toString(enc: 'base64url' | 'hex'): string };
   export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean;
+  export function scrypt(password: string, salt: string, keylen: number, callback: (err: Error | null, key: NodeBuffer) => void): void;
 }
 
 declare module 'node:dns/promises' {

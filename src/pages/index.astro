@@ -37,13 +37,13 @@ const sortOpts = [
 >
   <section class="hero-wash">
     <div class="mx-auto max-w-4xl px-4 pb-6 pt-10 text-center sm:px-6 sm:pb-8 sm:pt-14">
-      <p class="hero-in hero-in-1 mb-2.5 text-[11.5px] font-medium tracking-[0.01em] text-[var(--text-tertiary)]">Made by Wolf Knight &amp; AniLab :)</p>
+      <p class="hero-in hero-in-1 mb-2.5 text-[11.5px] font-medium tracking-[0.01em] text-[var(--text-tertiary)]">Made by Wolf Knight, AniLab &amp; Eclipsia</p>
       <div class="hero-in hero-in-1 mx-auto inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-sheen)] sm:gap-2 sm:px-3.5 sm:text-xs">
         <span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-ok)]" aria-hidden="true"></span>
         <span class="shrink-0 font-medium text-[var(--text-primary)]">Live</span>
-        <span class="text-[var(--text-tertiary)]" aria-hidden="true">·</span>
+        <span class="text-[var(--text-tertiary)]" aria-hidden="true">•</span>
         <span class="truncate font-mono text-[10.5px] tabular-nums text-[var(--text-tertiary)] sm:text-[11px]">
-          {plugins.length} plugins · {addons.length} add-ons · {countTotalScrapers(entries)} scrapers
+          {plugins.length} plugins • {addons.length} add-ons • {countTotalScrapers(entries)} scrapers
         </span>
       </div>
 
@@ -78,7 +78,7 @@ const sortOpts = [
 
   <section aria-label="Directory listings" class="mx-auto max-w-6xl px-4 sm:px-6">
     <div class="mb-3 flex items-center justify-between gap-3 md:mb-4 md:border-b md:border-[var(--border-subtle)] md:pb-2.5">
-      <p id="result-count" class="micro-label tabular-nums" aria-live="polite">DIRECTORY · {entries.length}</p>
+      <p id="result-count" class="micro-label tabular-nums" aria-live="polite">DIRECTORY • {entries.length}</p>
       <div class="relative hidden items-center md:inline-flex">
         <button type="button" id="sort-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-menu" aria-label="Sort directory" class="sort-menu-btn inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">
           <Icons name="sliders" size={12} class="text-[var(--text-tertiary)]" />

@@ -23,7 +23,7 @@ export function initSubmissionsUi(apiPost: ApiPost, toast: ToastFn, setBusy: Set
       const p = r?.parsed;
       const n = Array.isArray(p?.scrapers) ? p.scrapers.length : 0;
       const text = res.ok
-        ? (Array.isArray(p?.scrapers) ? `Reachable · ${n} ${n === 1 ? 'scraper' : 'scrapers'}${ms}` : p?.addonId ? `Reachable · ${p.addonId} v${p.version}${ms}` : `Reachable${ms}`)
+        ? (Array.isArray(p?.scrapers) ? `Reachable \u2022 ${n} ${n === 1 ? 'scraper' : 'scrapers'}${ms}` : p?.addonId ? `Reachable \u2022 ${p.addonId} v${p.version}${ms}` : `Reachable${ms}`)
         : `Unreachable — ${r?.error ?? res.data?.error ?? 'failed'}`;
       if (msgEl) { msgEl.textContent = text; msgEl.dataset.tone = res.ok ? 'ok' : 'err'; }
       toast(text, res.ok ? 'success' : 'error', 'probe');

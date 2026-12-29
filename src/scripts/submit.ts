@@ -71,7 +71,7 @@ if (form) {
     byId('prev-oss').hidden = !openSource;
     byId('desc-counter').textContent = `${description.length}/160`;
     byId('prev-name').textContent = displayName;
-    byId('prev-meta').textContent = `${author || 'Author'} · ${langLabels[0] ?? 'Select language'}`;
+    byId('prev-meta').textContent = `${author || 'Author'} \u2022 ${langLabels[0] ?? 'Select language'}`;
     byId('prev-desc').textContent = description || (reqCfg && fieldVal('config-note')) || 'Short description preview appears here as you type.';
     byId('prev-action').textContent = reqCfg ? 'Configure ↗' : 'Copy';
     byId('prev-kind').textContent = isPlugin ? 'JS Plugin' : 'HTTP Add-on';
@@ -139,7 +139,7 @@ if (form) {
 
     if (submitBtn.getAttribute('aria-busy') === 'true') return;
     setSubmitting(true);
-    const summary = `${name} · ${kind === 'plugin' ? 'JS Plugin' : 'HTTP Add-on'}`;
+    const summary = `${name} \u2022 ${kind === 'plugin' ? 'JS Plugin' : 'HTTP Add-on'}`;
     const payload = {
       mode, targetSlug: isUpdate ? fieldVal('existing') : '', kind, name,
       author: fieldVal('author'), contactHandle: fieldVal('contact'), description: fieldVal('desc'),

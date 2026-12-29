@@ -17,7 +17,7 @@ const visDot = e.visibility === 'live' ? 'adm-dot-live' : e.visibility === 'held
 const statusDot = e.status === 'offline' ? 'adm-dot-off' : visDot;
 const visLabel = e.visibility === 'live' ? 'Live' : e.visibility === 'held' ? 'Held' : 'Paused';
 const statusPill = e.status === 'offline' ? 'adm-pill-off' : e.visibility === 'live' ? 'adm-pill-ok' : e.visibility === 'held' ? 'adm-pill-warn' : '';
-const sheetMeta = [typeShort, e.status === 'offline' ? 'Offline' : visLabel, e.author, countText].join(' · ');
+const sheetMeta = [typeShort, e.status === 'offline' ? 'Offline' : visLabel, e.author, countText].join(' \u2022 ');
 const payload = JSON.stringify(e);
 ---
 
@@ -56,17 +56,17 @@ const payload = JSON.stringify(e);
       <p class="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12px] leading-snug tabular-nums text-[var(--adm-muted)]">
         <span class={`adm-dot adm-mobile-only-inline ${statusDot}`} aria-hidden="true"></span>
         <span class="truncate">{e.author}</span>
-        <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">·</span>
+        <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">•</span>
         <span class="adm-mobile-only-inline shrink-0">{e.kind === 'plugin' ? countText : typeShort}</span>
         {e.status === 'offline' && (
           <>
-            <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">·</span>
+            <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">•</span>
             <span class="adm-mobile-only-inline shrink-0 font-medium text-[var(--adm-off)]">Offline</span>
           </>
         )}
         {e.visibility !== 'live' && e.status !== 'offline' && (
           <>
-            <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">·</span>
+            <span class="adm-mobile-only-inline shrink-0 text-[var(--adm-subtle)]">•</span>
             <span class="adm-mobile-only-inline shrink-0 font-medium text-[var(--adm-warn)]">{visLabel}</span>
           </>
         )}

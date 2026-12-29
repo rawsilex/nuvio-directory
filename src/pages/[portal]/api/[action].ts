@@ -9,6 +9,10 @@ import {
 import { AnnouncementSchema, deleteAnnouncement, saveAnnouncement, saveSiteSettings, SiteSettingsSchema } from '../../../lib/announcements';
 import { VisibilitySchema } from '../../../lib/catalog';
 import { checkRateLimit, clearRateLimit, hasDatabase, logAudit, recordRateHit } from '../../../lib/db';
+import {
+  createDeveloper, deleteDeveloper, generatePassword, setDeveloperDisabled, setDeveloperPassword,
+  setDeveloperSlugs, SlugListSchema, UsernameSchema,
+} from '../../../lib/developers';
 import { getDiscordWebhookUrl, sendTestWebhook } from '../../../lib/discord';
 import { listAdminEntries, syncAllEntries } from '../../../lib/entries-db';
 import { probeEndpoint } from '../../../lib/probe';
@@ -97,6 +101,23 @@ export const POST: APIRoute = async ({ params, request }) => {
   if (!hasDatabase()) return jsonResponse({ ok: false, error: 'DATABASE_URL not configured.' }, 503);
 
   try {
+    if (action === 'developer-create') {
+      const p = z.object({ username: UsernameSchema, slugs: SlugListSchema }).parse(body);
+      const { developer, password } = await createDeveloper(p.username, p.slugs);
+      await logAudit('developer_create', developer.username);
+      return jsonResponse({ ok: true, username: developer.username, password });
+    }
+    if (action === 'developer-update') {
+      const p = z.object({ id: z.number().int().positive(), op: z.enum(['slugs', 'reset', 'disable', 'enable', 'delete']), slugs: SlugListSchema.default([]) }).parse(body);
+      const password = p.op === 'reset' ? generatePassword() : undefined;
+      const ok = password ? await setDeveloperPassword(p.id, password)
+        : p.op === 'slugs' ? await setDeveloperSlugs(p.id, p.slugs)
+        : p.op === 'delete' ? await deleteDeveloper(p.id)
+        : await setDeveloperDisabled(p.id, p.op === 'disable');
+      if (!ok) return jsonResponse({ ok: false, error: 'Account not found.' }, 404);
+      await logAudit(`developer_${p.op}`, String(p.id));
+      return jsonResponse({ ok: true, password });
+    }
     if (action === 'entry') return jsonResponse({ ok: true, entry: await saveAdminEntry(body) });
     if (action === 'visibility') {
       const p = z.object({ slug: z.string().trim().min(1), visibility: VisibilitySchema, adminNote: z.string().trim().max(500).optional() }).safeParse(body);

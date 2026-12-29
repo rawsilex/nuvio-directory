@@ -5,7 +5,7 @@ export const ADMIN_COOKIE_NAME = 'nuvio_admin';
 export const SESSION_TTL_SEC = 3600;
 const PORTAL_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 const RESERVED_PORTALS = new Set([
-  'api', 'plugins', 'addons', 'languages', 'guide', 'submit', '_astro',
+  'api', 'plugins', 'addons', 'languages', 'guide', 'submit', 'developer', '_astro',
   'admin', 'login', 'dashboard', 'wp-admin', 'console', 'sitemap.xml', 'robots.txt',
 ]);
 

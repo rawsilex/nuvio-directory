@@ -6,6 +6,8 @@ import SubmissionsView from '../../components/admin/SubmissionsView.astro';
 import AnnouncementsView from '../../components/admin/AnnouncementsView.astro';
 import AnalyticsView from '../../components/admin/AnalyticsView.astro';
 import SystemView from '../../components/admin/SystemView.astro';
+import DevelopersView from '../../components/admin/DevelopersView.astro';
+import { listDevelopers, type Developer } from '../../lib/developers';
 import { authorizeAdminPortal, countActiveDbSessions, noStoreHeaders, notFoundResponse } from '../../lib/admin-auth';
 import { getAnalyticsSummary } from '../../lib/analytics';
 import { DEFAULT_SITE_SETTINGS, getSiteSettings, listAnnouncements, type AnnouncementRow, type SiteSettings } from '../../lib/announcements';
@@ -19,7 +21,7 @@ import { siteBase } from '../../lib/site';
 export const prerender = false;
 
 const section = Astro.params.section ?? '';
-const SECTIONS = ['entries', 'submissions', 'announcements', 'analytics', 'system'] as const;
+const SECTIONS = ['entries', 'submissions', 'announcements', 'analytics', 'system', 'developers'] as const;
 type Section = (typeof SECTIONS)[number];
 if (!SECTIONS.includes(section as Section)) return notFoundResponse();
 
@@ -41,6 +43,7 @@ let range: 7 | 30 = 7;
 let logs: AuditLogRow[] = [];
 let settings: SiteSettings = { ...DEFAULT_SITE_SETTINGS };
 let activeSessions = 0;
+let developers: Developer[] = [];
 
 if (auth.authenticated) {
   const pendingPromise = dbReady ? countPendingSubmissions() : Promise.resolve(0);
@@ -62,6 +65,12 @@ if (auth.authenticated) {
   } else if (active === 'analytics') {
     range = Astro.url.searchParams.get('range') === '30' ? 30 : 7;
     [pendingCount, analytics] = await Promise.all([pendingPromise, dbReady ? getAnalyticsSummary(range) : Promise.resolve(null)]);
+  } else if (active === 'developers') {
+    [pendingCount, developers, entries] = await Promise.all([
+      pendingPromise,
+      dbReady ? listDevelopers() : Promise.resolve([]),
+      dbReady ? listAdminEntries() : Promise.resolve([]),
+    ]);
   } else if (active === 'system') {
     [pendingCount, entries, logs, settings, activeSessions] = await Promise.all([
       pendingPromise,
@@ -72,7 +81,7 @@ if (auth.authenticated) {
     ]);
   }
 }
-const titles: Record<Section, string> = { entries: 'Entries', submissions: 'Submissions', announcements: 'Announcements', analytics: 'Analytics', system: 'System' };
+const titles: Record<Section, string> = { entries: 'Entries', submissions: 'Submissions', announcements: 'Announcements', analytics: 'Analytics', system: 'System', developers: 'Developers' };
 ---
 
 <AdminLayout
@@ -92,6 +101,8 @@ const titles: Record<Section, string> = { entries: 'Entries', submissions: 'Subm
     <AnnouncementsView items={banners} dbReady={dbReady} />
   ) : active === 'analytics' ? (
     <AnalyticsView portal={auth.portal} summary={analytics} range={range} dbReady={dbReady} />
+  ) : active === 'developers' ? (
+    <DevelopersView items={developers} slugs={entries.map((e) => e.slug)} dbReady={dbReady} />
   ) : (
     <SystemView portal={auth.portal} logs={logs} dbReady={dbReady} entryCount={entries.length} siteUrl={siteBase(Astro.site)} settings={settings} activeSessions={activeSessions} webhookConfigured={Boolean(getDiscordWebhookUrl())} />
   )}

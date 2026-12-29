@@ -1,5 +1,6 @@
 import { stripAdminFields, type Visibility } from './catalog.ts';
 import { logAudit } from './db.ts';
+import { isDeveloperContact } from './developers.ts';
 import { notifySubmissionDecision } from './discord.ts';
 import { getAdminEntry, upsertEntry } from './entries-db.ts';
 import { normalizeLanguageList, toStoredLanguages } from './languages.ts';
@@ -32,12 +33,28 @@ export async function reviewSubmissionAction(
     return { ok: true, status: 200 };
   }
 
-  const p = sub.payload;
+  let p = sub.payload;
+  let name = sub.name;
   const targetSlug = sub.mode === 'update' && sub.targetSlug ? sub.targetSlug : slugify(sub.name);
   const existing = await getAdminEntry(targetSlug);
   if (sub.mode === 'update') {
     if (!sub.targetSlug) return { ok: false, status: 400, error: 'Missing target slug for update request.' };
     if (!existing) return { ok: false, status: 400, error: `Target entry "${sub.targetSlug}" no longer exists.` };
+  }
+  if (existing && isDeveloperContact(sub.contactHandle)) {
+    name = existing.name;
+    p = {
+      ...p,
+      author: existing.author,
+      description: existing.description ?? '',
+      notes: existing.notes ?? '',
+      languages: existing.languages,
+      configNote: existing.configNote ?? '',
+      contentTypes: existing.contentTypes,
+      accessModel: existing.accessModel,
+      license: existing.license ?? '',
+      openSource: Boolean(existing.openSource || p.repoUrl),
+    };
   }
   const probeUrl = p.requiresConfig ? p.configureUrl : p.manifestUrl;
   const probe = probeUrl
@@ -51,7 +68,7 @@ export async function reviewSubmissionAction(
     {
       kind: sub.kind,
       slug: targetSlug,
-      name: sub.name,
+      name,
       author: p.author || 'Community',
       languages: cleanLanguages,
       manifestUrl: p.requiresConfig ? undefined : (p.manifestUrl || undefined),

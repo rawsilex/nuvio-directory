@@ -113,11 +113,15 @@ src/
     reorder.ts                         Reorder ID permutation validation, next sort order, and atomic unnest SQL update
     seo.ts                             Canonical URLs, sitemap path builder, thin-page gate (<3), JSON-LD helpers
     site.ts                            Site metadata constants, default URL, edge cache header, siteBase()
+    developers.ts                      Developer accounts, password hashing, sessions
+    developer-edits.ts                 Ownership check, live text edits, link changes to the review queue
     submissions.ts                     Submission Zod schema, request ID formatting, duplicate check, DB CRUD
     url.ts                             Shared public HTTPS URL validator (blocks localhost, IPs, credentials, non-HTTPS)
 
   pages/
     404.astro                          Custom 404 page
+    developer.astro                    Developer portal (SSR, no-store)
+    api/developer/[action].ts          Developer login, logout, save, password
     guide.astro                        Build comparison, setup steps, and FAQPage/HowTo JSON-LD
     index.astro                        Main directory homepage (SSR, edge-cached)
     robots.txt.ts                      Prerendered robots.txt pointing to sitemap.xml
@@ -180,6 +184,8 @@ Tables created idempotently in `src/lib/db.ts`:
 - `auth_rate_limits` (`key_hash` PK, index `idx_auth_rate_limits_reset` on `(reset_at)`)
 - `audit_logs` (`id` BIGSERIAL PK, index `idx_audit_logs_created` on `(created_at DESC)`)
 - `admin_sessions` (`token_hash` PK, index `idx_admin_sessions_expires` on `(expires_at)`)
+- `developers` (`id` BIGSERIAL PK, unique `username`, scrypt `password_hash`, `slugs` JSONB)
+- `developer_sessions` (`token_hash` PK)
 - `announcements` (`id` BIGSERIAL PK, `tone` CHECK in `'info' | 'update' | 'warning'`)
 - `site_settings` (`key` PK)
 

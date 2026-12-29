@@ -104,7 +104,7 @@ const kpis = [
                 <span class="adm-code-tag shrink-0">{c.code}</span>
                 <span class="truncate">{c.name}</span>
               </span>
-              <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{c.views + c.copies} · {c.share}%</span>
+              <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{c.views + c.copies} • {c.share}%</span>
             </div>
             <progress class="adm-bar" max="100" value={Math.min(100, c.share)}></progress>
           </li>
@@ -122,7 +122,7 @@ const kpis = [
           <li class="adm-bar-row">
             <div class="flex items-baseline justify-between gap-3 text-[13px]">
               <span class="min-w-0 truncate font-medium text-[var(--adm-text)]">{e.name}</span>
-              <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{e.total} · {Math.round((e.total / topMax) * 100)}%</span>
+              <span class="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{e.total} • {Math.round((e.total / topMax) * 100)}%</span>
             </div>
             <progress class="adm-bar" max={topMax} value={e.total}></progress>
           </li>
@@ -140,14 +140,14 @@ const kpis = [
       <li class="adm-bar-row">
         <div class="flex items-baseline justify-between gap-3 text-[13px]">
           <span class="font-medium text-[var(--adm-text)]">JS Plugins</span>
-          <span class="font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{split.plugin} · {pluginPct}%</span>
+          <span class="font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{split.plugin} • {pluginPct}%</span>
         </div>
         <progress class="adm-bar" max="100" value={pluginPct}></progress>
       </li>
       <li class="adm-bar-row">
         <div class="flex items-baseline justify-between gap-3 text-[13px]">
           <span class="font-medium text-[var(--adm-text)]">HTTP Add-ons</span>
-          <span class="font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{split.addon} · {addonPct}%</span>
+          <span class="font-mono text-[12px] tabular-nums text-[var(--adm-muted)]">{split.addon} • {addonPct}%</span>
         </div>
         <progress class="adm-bar" max="100" value={addonPct}></progress>
       </li>

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { VisibilitySchema, type AdminEntry, type Visibility } from './catalog.ts';
 import { logAudit } from './db.ts';
+import { unassignSlug } from './developers.ts';
 import { deleteEntry, getAdminEntry, setEntryVisibility, upsertEntry } from './entries-db.ts';
 import { normalizeLanguageList, toStoredLanguages } from './languages.ts';
 import { getNextSortOrder } from './reorder.ts';
@@ -104,6 +105,9 @@ export async function changeEntryVisibility(slug: string, visibility: Visibility
 
 export async function removeEntry(slug: string): Promise<boolean> {
   const ok = await deleteEntry(slug);
-  if (ok) await logAudit('entry_remove', slug);
+  if (ok) {
+    await unassignSlug(slug);
+    await logAudit('entry_remove', slug);
+  }
   return ok;
 }

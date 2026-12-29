@@ -113,7 +113,7 @@ export async function notifyNewSubmission(s: SubmissionNotification): Promise<{ 
     fields.push(
       { name: 'Languages', value: cleanText(langs, 240), inline: true },
       { name: 'Source Link', value: s.requiresConfig ? `Configure: ${safeLink('Open', s.configureUrl)}` : `Manifest: ${safeLink('Open', s.manifestUrl)}` },
-      { name: 'Source Code', value: s.openSource && s.repoUrl ? `${safeLink('Repository', s.repoUrl)}${s.license ? ` · ${cleanText(s.license, 40)}` : ''}` : 'Closed source / Not provided' },
+      { name: 'Source Code', value: s.openSource && s.repoUrl ? `${safeLink('Repository', s.repoUrl)}${s.license ? ` \u2022 ${cleanText(s.license, 40)}` : ''}` : 'Closed source / Not provided' },
       { name: 'Submitted By', value: cleanText(`${s.author} (${s.contactHandle})`, 240) },
     );
     const res = await sendWebhook({
@@ -129,7 +129,7 @@ export async function notifySubmissionDecision(d: DecisionNotification): Promise
   try {
     const type = kindLabel(d.kind);
     const repoField: EmbedField[] = d.openSource && d.repoUrl
-      ? [{ name: 'Source Code', value: `${safeLink('Repository', d.repoUrl)}${d.license ? ` · ${cleanText(d.license, 40)}` : ''}` }] : [];
+      ? [{ name: 'Source Code', value: `${safeLink('Repository', d.repoUrl)}${d.license ? ` \u2022 ${cleanText(d.license, 40)}` : ''}` }] : [];
     const note = d.reviewNote?.trim();
     const noteField: EmbedField[] = note ? [{ name: 'Review Note', value: cleanText(note, 240) }] : [];
     const slug = d.slug ? encodeURIComponent(d.slug) : '';

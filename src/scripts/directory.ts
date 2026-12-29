@@ -159,7 +159,7 @@ if (grid) {
       if (show) visibleCount++;
       if (reorder) grid!.append(card);
     }
-    getById('result-count')!.textContent = `DIRECTORY · ${visibleCount}`;
+    getById('result-count')!.textContent = `DIRECTORY \u2022 ${visibleCount}`;
     getById('empty-state')!.hidden = visibleCount > 0;
     typeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.typeBtn === state.type)));
     langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langBtn === state.lang)));

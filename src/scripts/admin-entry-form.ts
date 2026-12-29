@@ -88,7 +88,7 @@ export function initEntryForm(
       return;
     }
     if (reqCfg) {
-      const okMsg = `Reachable · setup page${ms}`;
+      const okMsg = `Reachable \u2022 setup page${ms}`;
       setProbeMsg(okMsg, 'ok');
       toast(okMsg, 'success', 'probe');
       return;
@@ -99,12 +99,12 @@ export function initEntryForm(
     if (Array.isArray(p.scrapers)) {
       probedScrapers = p.scrapers;
       const n = p.scrapers.length;
-      const okMsg = `Reachable · ${n} ${n === 1 ? 'scraper' : 'scrapers'}${ms}`;
+      const okMsg = `Reachable \u2022 ${n} ${n === 1 ? 'scraper' : 'scrapers'}${ms}`;
       setProbeMsg(okMsg, 'ok');
       toast(okMsg, 'success', 'probe');
     } else {
       probedAddon = { addonId: p.addonId, version: p.version, types: p.types, resources: p.resources };
-      const okMsg = `Reachable · ${p.addonId} v${p.version}${ms}`;
+      const okMsg = `Reachable \u2022 ${p.addonId} v${p.version}${ms}`;
       setProbeMsg(okMsg, 'ok');
       toast(okMsg, 'success', 'probe');
     }

@@ -2,6 +2,13 @@ export type AuditIconName = 'grid' | 'list' | 'inbox' | 'settings' | 'megaphone'
 
 const AUDIT_META: Record<string, [string, AuditIconName]> = {
   login: ['Signed in', 'lock'],
+  developer_create: ['Created developer', 'lock'],
+  developer_edit: ['Developer edit', 'list'],
+  developer_slugs: ['Changed developer entries', 'lock'],
+  developer_reset: ['Reset developer password', 'lock'],
+  developer_disable: ['Disabled developer', 'lock'],
+  developer_enable: ['Enabled developer', 'lock'],
+  developer_delete: ['Deleted developer', 'lock'],
   logout: ['Signed out', 'lock'],
   entry_create: ['Added entry', 'list'],
   entry_update: ['Updated entry', 'list'],

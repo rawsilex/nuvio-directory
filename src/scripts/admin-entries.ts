@@ -74,7 +74,7 @@ export function initEntriesUi(apiPost: ApiPost, toast: ToastFn, setBusy: SetBusy
     const parsed = r?.parsed;
     const scraperCount = Array.isArray(parsed?.scrapers) ? parsed.scrapers.length : 0;
     const msg = res.ok
-      ? (Array.isArray(parsed?.scrapers) ? `Reachable · ${scraperCount} ${scraperCount === 1 ? 'scraper' : 'scrapers'}${ms}` : parsed?.addonId ? `Reachable · ${parsed.addonId} v${parsed.version}${ms}` : `Reachable${ms}`)
+      ? (Array.isArray(parsed?.scrapers) ? `Reachable \u2022 ${scraperCount} ${scraperCount === 1 ? 'scraper' : 'scrapers'}${ms}` : parsed?.addonId ? `Reachable \u2022 ${parsed.addonId} v${parsed.version}${ms}` : `Reachable${ms}`)
       : `Unreachable — ${r?.error ?? res.data?.error ?? 'failed'}`;
     toast(msg, res.ok ? 'success' : 'error', 'probe');
   };

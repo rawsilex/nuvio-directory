@@ -24,7 +24,7 @@ export function initOpsUi(portal: string, apiPost: ApiPost, setBusy: SetBusy, to
         ? `Sync finished: ${s.verified} verified, ${s.stale} stale, ${s.offline} offline (${s.total} total).`
         : (res.data?.error ?? 'Sync failed.');
       out.hidden = false;
-      toast(ok ? `Synced · ${s.verified}/${s.total} verified` : (res.data?.error ?? 'Sync failed'), ok ? 'success' : 'error', 'sync');
+      toast(ok ? `Synced \u2022 ${s.verified}/${s.total} verified` : (res.data?.error ?? 'Sync failed'), ok ? 'success' : 'error', 'sync');
       setBusy(syncBtn, false);
     };
   }

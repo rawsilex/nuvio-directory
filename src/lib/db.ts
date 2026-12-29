@@ -53,6 +53,14 @@ async function initSchemaAndSeed(sql: SqlClient): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NOT NULL,
       last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`,
+    sql`CREATE TABLE IF NOT EXISTS developers (
+      id BIGSERIAL PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+      slugs JSONB NOT NULL DEFAULT '[]'::jsonb, disabled BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`,
+    sql`CREATE TABLE IF NOT EXISTS developer_sessions (
+      token_hash TEXT PRIMARY KEY, developer_id BIGINT NOT NULL, expires_at TIMESTAMPTZ NOT NULL
+    )`,
     sql`CREATE TABLE IF NOT EXISTS announcements (
       id BIGSERIAL PRIMARY KEY, message TEXT NOT NULL,
       tone TEXT NOT NULL DEFAULT 'info' CHECK (tone IN ('info', 'update', 'warning')),

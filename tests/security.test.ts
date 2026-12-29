@@ -340,3 +340,19 @@ describe('Discord webhook validation, forum auto-threading & embed safety', () =
     expect(failedTest.error).toBe('Failed to reach Discord webhook.');
   });
 });
+
+describe('developer accounts', () => {
+  it('hashes passwords with a salt and rejects wrong ones', async () => {
+    const { hashPassword, verifyPassword } = await import('../src/lib/developers.ts');
+    const a = await hashPassword('correct-horse-battery');
+    expect(a).not.toBe(await hashPassword('correct-horse-battery'));
+    expect(await verifyPassword('correct-horse-battery', a)).toBe(true);
+    expect(await verifyPassword('wrong-password', a)).toBe(false);
+  });
+
+  it('refuses edits to entries the developer does not own', async () => {
+    const { saveDeveloperEdit } = await import('../src/lib/developer-edits.ts');
+    const dev = { id: 1, username: 'a', slugs: ['mine'], disabled: false };
+    await expect(saveDeveloperEdit(dev, { slug: 'other', description: 'x', languages: ['en'] })).rejects.toThrow('cannot edit');
+  });
+});
