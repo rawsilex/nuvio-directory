@@ -9,6 +9,8 @@ const FORGEJO_TIMEOUT_MS = 10_000;
 const MAX_FEED_BYTES = 256 * 1024;
 const MAX_JS_SAMPLE_BYTES = 64 * 1024;
 const MAX_JS_SAMPLES = 4;
+const MAX_GITHACK_FILES = 8;
+const GITHACK_HOSTS: Record<string, string> = { 'codeberg.org': 'cb.githack.com', 'codefloe.com': 'cf.githack.com' };
 
 export interface ParsedRepoSource {
   host: RepoHost;
@@ -121,6 +123,53 @@ export function parseAtomLatestDate(xml: string, filterJs = false): string | nul
     if (jsEntries.length > 0) return pickLatest(jsEntries);
   }
   return pickLatest(entryMatches);
+}
+
+export function buildGithackFeedUrls(src: ParsedRepoSource, manifestUrl?: string, providerJsUrls?: string[]): string[] {
+  const host = GITHACK_HOSTS[src.host];
+  if (!host) return [];
+  let branches = ['main', 'master'];
+  let dir = '';
+  let base: URL | null = null;
+  try {
+    base = new URL('.', manifestUrl);
+    const raw = base.hostname === src.host ? base.pathname.match(/\/raw\/branch\/([^/]+)\/(.*)$/) : null;
+    if (raw) {
+      branches = [raw[1]!];
+      dir = raw[2]!;
+    }
+  } catch {
+    base = null;
+  }
+  const files: string[] = [];
+  for (const entry of providerJsUrls ?? []) {
+    if (!base || files.length >= MAX_GITHACK_FILES) break;
+    try {
+      const u = new URL(entry.trim(), base);
+      if (u.origin === base.origin && u.pathname.startsWith(base.pathname) && /\.js$/i.test(u.pathname)) {
+        files.push(dir + u.pathname.slice(base.pathname.length));
+      }
+    } catch {
+      continue;
+    }
+  }
+  files.push(`${dir}manifest.json`);
+  return branches.flatMap((b) => files.map((f) => `https://${host}/${src.owner}/${src.repo}/atom/branch/${b}/${f}`));
+}
+
+async function fetchGithackLatestDate(urls: string[], nowMs: number): Promise<string | null> {
+  let latest: string | null = null;
+  let sawProvider = false;
+  for (const url of urls) {
+    if (latest && url.includes('/atom/branch/master/') && urls[0]!.includes('/atom/branch/main/')) break;
+    const xml = await fetchBoundedText(url, MAX_FEED_BYTES, 'application/atom+xml,application/xml,text/xml', false, FORGEJO_TIMEOUT_MS);
+    const date = xml ? parseAtomLatestDate(xml) : null;
+    if (!date) continue;
+    if (url.endsWith('.js')) sawProvider = true;
+    if (!latest || date > latest) latest = date;
+    if (!isOlderThanStaleThreshold(latest, nowMs)) return latest;
+  }
+  return sawProvider ? latest : null;
 }
 
 async function fetchForgejoLatestDate(src: ParsedRepoSource): Promise<string | null> {
@@ -264,6 +313,9 @@ export async function checkRepoHealth(opts: {
         latest = parseAtomLatestDate(xml, candidate.filterJs);
         if (latest) break;
       }
+    }
+    if (!latest && forgejo) {
+      latest = await fetchGithackLatestDate(buildGithackFeedUrls(src, opts.manifestUrl, opts.providerJsUrls), nowMs);
     }
     if (latest) {
       lastProviderCommitAt = latest;
