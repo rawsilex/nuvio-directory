@@ -8,7 +8,7 @@ import {
   type Visibility,
 } from './catalog.ts';
 import { ensureSchema, logAudit } from './db.ts';
-import { mergeWithLkg, probeEndpoint } from './probe.ts';
+import { mergeWithLkg, applyProviderAvailability, probeEndpoint } from './probe.ts';
 import { checkRepoHealth } from './repo-health.ts';
 
 type DbRow = Record<string, any>;
@@ -168,7 +168,7 @@ export async function syncAllEntries(): Promise<{ total: number; verified: numbe
       const probe = target
         ? await probeEndpoint(prev.kind, target, Boolean(prev.requiresConfig))
         : { ok: false, parsed: null, configReachable: false, error: 'Missing endpoint URL' };
-      const merged = mergeWithLkg(stripAdminFields(prev), {
+      let merged = mergeWithLkg(stripAdminFields(prev), {
         kind: prev.kind, slug: prev.slug, name: prev.name, author: prev.author,
         languages: prev.languages, manifestUrl: prev.manifestUrl,
         requiresConfig: prev.requiresConfig, configureUrl: prev.configureUrl,
@@ -176,6 +176,7 @@ export async function syncAllEntries(): Promise<{ total: number; verified: numbe
         license: prev.license, order: prev.order, description: prev.description,
         iconUrl: prev.iconUrl, websiteUrl: prev.kind === 'addon' ? prev.websiteUrl : undefined,
       }, probe.parsed, nowIso, probe.configReachable);
+      merged = await applyProviderAvailability(merged, probe.parsed);
       const providerJsUrls = probe.parsed && 'providerJsUrls' in probe.parsed ? probe.parsed.providerJsUrls : undefined;
       const health = await checkRepoHealth({
         kind: prev.kind,

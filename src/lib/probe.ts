@@ -181,3 +181,26 @@ export function mergeWithLkg(
     ...(websiteUrl ? { websiteUrl } : {}),
   };
 }
+
+async function allFilesGone(files: string[], manifestUrl: string): Promise<boolean> {
+  const gone = await Promise.all(files.map(async (file) => {
+    try {
+      const res = await fetchSafe(new URL(file, manifestUrl).toString(), '*/*');
+      await res.body?.cancel();
+      return false;
+    } catch (err) {
+      return err instanceof Error && /^HTTP (404|410) /.test(err.message);
+    }
+  }));
+  return gone.length > 0 && gone.every(Boolean);
+}
+
+export async function applyProviderAvailability(
+  entry: CatalogEntry,
+  parsed: ProbeResult['parsed'],
+): Promise<CatalogEntry> {
+  if (entry.kind !== 'plugin' || !parsed || !('scrapers' in parsed)) return entry;
+  const empty = parsed.scrapers.length === 0
+    || (Boolean(entry.manifestUrl) && await allFilesGone(parsed.providerJsUrls ?? [], entry.manifestUrl!));
+  return empty ? { ...entry, status: 'offline', scrapers: [] } : entry;
+}

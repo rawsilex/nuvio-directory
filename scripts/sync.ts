@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import type { Catalog, CatalogEntry } from '../src/lib/catalog.ts';
 import {
   isPrivateIp,
-  mergeWithLkg,
+  mergeWithLkg, applyProviderAvailability,
   probeEndpoint,
   PROBE_TIMEOUT_MS,
   sanitizeDescription,
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
       : { ok: false, parsed: null, configReachable: false, error: 'Missing endpoint URL' };
     if (!probe.ok) console.warn(`[sync] ${raw.slug}: LKG (${probe.error})`);
     const prev = prevMap.get(`${raw.kind}:${raw.slug}`);
-    const merged = mergeWithLkg(prev, raw, probe.parsed, nowIso, probe.configReachable);
+    const merged = await applyProviderAvailability(mergeWithLkg(prev, raw, probe.parsed, nowIso, probe.configReachable), probe.parsed);
     const providerJsUrls = probe.parsed && 'providerJsUrls' in probe.parsed ? probe.parsed.providerJsUrls : undefined;
     const health = await checkRepoHealth({
       kind: raw.kind,

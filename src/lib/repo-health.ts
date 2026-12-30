@@ -5,6 +5,7 @@ import { isRepoHost, type RepoHost } from './url.ts';
 export const STALE_DAYS = 90;
 export const STALE_MS = STALE_DAYS * 86_400_000;
 export const REPO_HEALTH_TIMEOUT_MS = 4000;
+const FORGEJO_TIMEOUT_MS = 10_000;
 const MAX_FEED_BYTES = 256 * 1024;
 const MAX_JS_SAMPLE_BYTES = 64 * 1024;
 const MAX_JS_SAMPLES = 4;
@@ -122,6 +123,21 @@ export function parseAtomLatestDate(xml: string, filterJs = false): string | nul
   return pickLatest(entryMatches);
 }
 
+async function fetchForgejoLatestDate(src: ParsedRepoSource): Promise<string | null> {
+  const base = `https://${src.host}/api/v1/repos/${src.owner}/${src.repo}/commits?limit=1&stat=false&verification=false&files=false`;
+  for (const url of [`${base}&path=providers`, base]) {
+    const body = await fetchBoundedText(url, MAX_FEED_BYTES, 'application/json', true, FORGEJO_TIMEOUT_MS);
+    if (!body) continue;
+    try {
+      const ms = Date.parse(JSON.parse(body)?.[0]?.commit?.committer?.date);
+      if (Number.isFinite(ms)) return new Date(ms).toISOString();
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 export function isOlderThanStaleThreshold(isoDate: string | null | undefined, nowMs = Date.now()): boolean {
   if (!isoDate) return false;
   const ms = Date.parse(isoDate);
@@ -179,7 +195,7 @@ export function extractJsFileUrls(rawUrls: string[] | undefined, manifestUrl?: s
   return out;
 }
 
-async function fetchBoundedText(rawUrl: string, maxBytes: number, accept: string, gitOnly: boolean): Promise<string | null> {
+async function fetchBoundedText(rawUrl: string, maxBytes: number, accept: string, gitOnly: boolean, timeoutMs = REPO_HEALTH_TIMEOUT_MS): Promise<string | null> {
   let url: URL;
   try {
     url = validateManifestUrl(rawUrl);
@@ -193,7 +209,7 @@ async function fetchBoundedText(rawUrl: string, maxBytes: number, accept: string
   try {
     res = await fetch(url, {
       redirect: 'error',
-      signal: AbortSignal.timeout(REPO_HEALTH_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { Accept: accept, 'User-Agent': 'nuvio-directory-sync/1.0' },
     });
   } catch {
@@ -239,14 +255,21 @@ export async function checkRepoHealth(opts: {
 
   const src = parseRepoSource(opts.repoUrl, opts.manifestUrl);
   if (src) {
-    for (const candidate of buildAtomFeedCandidates(src)) {
-      const xml = await fetchBoundedText(candidate.url, MAX_FEED_BYTES, 'application/atom+xml,application/xml,text/xml', true);
-      if (!xml) continue;
-      const latest = parseAtomLatestDate(xml, candidate.filterJs);
-      if (!latest) continue;
+    const forgejo = src.host === 'codeberg.org' || src.host === 'codefloe.com';
+    let latest = forgejo ? await fetchForgejoLatestDate(src) : null;
+    if (!latest) {
+      for (const candidate of buildAtomFeedCandidates(src)) {
+        const xml = await fetchBoundedText(candidate.url, MAX_FEED_BYTES, 'application/atom+xml,application/xml,text/xml', true, forgejo ? FORGEJO_TIMEOUT_MS : REPO_HEALTH_TIMEOUT_MS);
+        if (!xml) continue;
+        latest = parseAtomLatestDate(xml, candidate.filterJs);
+        if (latest) break;
+      }
+    }
+    if (latest) {
       lastProviderCommitAt = latest;
       isStale = isOlderThanStaleThreshold(latest, nowMs);
-      break;
+    } else {
+      console.warn(`[repo-health] no commit date for ${src.host}/${src.owner}/${src.repo}`);
     }
   }
 
